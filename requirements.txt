@@ -1,0 +1,8 @@
+pyodbc==4.0.39
+Flask==3.0.0
+flask-cors==4.0.0
+bcrypt==4.1.2
+PyJWT==2.8.0
+cryptography==41.0.7
+schedule==1.2.1
+requests==2.31.0

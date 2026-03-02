@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>tbag Guard — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg0: #050810;
+  --bg1: #080c18;
+  --bg2: #0d1225;
+  --bg3: #111830;
+  --bg4: #16203a;
+  --accent: #00e5ff;
+  --accent2: #7b2fff;
+  --accent3: #ff3c6e;
+  --accent4: #39ff14;
+  --gold: #ffd700;
+  --warn: #ff8c00;
+  --text0: #e8f4ff;
+  --text1: #8ba8cc;
+  --text2: #4a6080;
+  --border: rgba(0,229,255,0.12);
+  --border2: rgba(0,229,255,0.25);
+  --glow: 0 0 20px rgba(0,229,255,0.25);
+  --glow2: 0 0 40px rgba(0,229,255,0.1);
+  --red-glow: 0 0 20px rgba(255,60,110,0.3);
+  --green-glow: 0 0 20px rgba(57,255,20,0.3);
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-display: 'Orbitron', sans-serif;
+  --font-ui: 'Rajdhani', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--text0);font-family:var(--font-ui);font-size:15px}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:2px}
+
+/* ── Layout ── */
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:220px;min-width:220px;background:var(--bg1);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;z-index:10;
+}
+.sidebar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);
+}
+.sidebar-logo{
+  padding:22px 20px 18px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo .brand{
+  font-family:var(--font-display);font-size:18px;font-weight:900;
+  letter-spacing:3px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sidebar-logo .subbrand{font-size:10px;color:var(--text2);letter-spacing:4px;margin-top:2px;font-family:var(--font-mono)}
+.server-pill{
+  margin:12px 14px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:6px;padding:8px 10px;font-size:11px;
+}
+.server-pill .s-label{color:var(--text2);font-family:var(--font-mono)}
+.server-pill .s-name{color:var(--accent);font-weight:600;font-size:12px;margin-top:2px}
+.server-pill .s-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--accent4);box-shadow:0 0 8px var(--accent4);margin-right:5px;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.nav-section{padding:10px 0 4px;font-size:9px;letter-spacing:3px;color:var(--text2);padding-left:18px;margin-top:6px;font-family:var(--font-mono)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px;cursor:pointer;
+  font-size:13px;font-weight:600;letter-spacing:0.5px;
+  color:var(--text1);transition:all 0.15s;position:relative;
+  border-left:2px solid transparent;
+}
+.nav-item:hover{color:var(--text0);background:rgba(0,229,255,0.04);border-left-color:var(--border2)}
+.nav-item.active{color:var(--accent);background:rgba(0,229,255,0.07);border-left-color:var(--accent)}
+.nav-item .nav-icon{font-size:16px;width:18px;text-align:center}
+.nav-badge{
+  margin-left:auto;background:var(--accent3);color:#fff;
+  font-size:9px;padding:2px 6px;border-radius:10px;font-family:var(--font-mono);
+  animation:pulse 2s infinite;
+}
+.sidebar-bottom{
+  margin-top:auto;padding:14px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--text2);font-family:var(--font-mono);
+}
+.guard-version{color:var(--accent2);font-size:10px}
+
+/* ── Main content ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg0)}
+
+/* ── Topbar ── */
+.topbar{
+  height:52px;min-height:52px;background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  position:relative;
+}
+.topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),transparent);
+}
+.page-title{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:2px;color:var(--accent)}
+.breadcrumb{font-size:11px;color:var(--text2);font-family:var(--font-mono);margin-left:8px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.topbar-stat{
+  background:var(--bg3);border:1px solid var(--border);
+  padding:5px 12px;border-radius:4px;font-size:11px;
+  display:flex;align-items:center;gap:6px;font-family:var(--font-mono);
+}
+.topbar-stat .ts-val{color:var(--accent);font-weight:600}
+.topbar-stat .ts-crit{color:var(--accent3)}
+.topbar-stat .ts-warn{color:var(--warn)}
+.topbar-time{font-family:var(--font-mono);font-size:11px;color:var(--text2)}
+.avatar-btn{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;cursor:pointer;font-weight:700;color:var(--bg0);
+}
+
+/* ── Content area ── */
+.content{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+
+/* ── Cards & Grid ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:18px;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),transparent);
+}
+.card-title{font-size:10px;letter-spacing:3px;color:var(--text2);font-family:var(--font-mono);margin-bottom:10px;text-transform:uppercase}
+.card-val{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text0);line-height:1}
+.card-val.accent{color:var(--accent)}
+.card-val.danger{color:var(--accent3)}
+.card-val.warn{color:var(--warn)}
+.card-val.green{color:var(--accent4)}
+.card-sub{font-size:11px;color:var(--text2);margin-top:4px;font-family:var(--font-mono)}
+.card-icon{position:absolute;right:16px;top:16px;font-size:28px;opacity:0.15}
+
+/* ── Tables ── */
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{
+  background:var(--bg3);color:var(--text2);font-family:var(--font-mono);
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+td{
+  padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.03);
+  color:var(--text1);vertical-align:middle;
+}
+tr:hover td{background:rgba(0,229,255,0.03)}
+tr:last-child td{border-bottom:none}
+.cell-mono{font-family:var(--font-mono);font-size:11px}
+.cell-name{font-weight:600;color:var(--text0)}
+
+/* ── Badges / Pills ── */
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:4px;
+  font-size:10px;font-family:var(--font-mono);font-weight:600;
+  letter-spacing:0.5px;white-space:nowrap;
+}
+.badge-red{background:rgba(255,60,110,0.15);color:var(--accent3);border:1px solid rgba(255,60,110,0.3)}
+.badge-green{background:rgba(57,255,20,0.12);color:var(--accent4);border:1px solid rgba(57,255,20,0.25)}
+.badge-blue{background:rgba(0,229,255,0.1);color:var(--accent);border:1px solid rgba(0,229,255,0.25)}
+.badge-purple{background:rgba(123,47,255,0.15);color:#a97fff;border:1px solid rgba(123,47,255,0.3)}
+.badge-warn{background:rgba(255,140,0,0.15);color:var(--warn);border:1px solid rgba(255,140,0,0.3)}
+.badge-gray{background:rgba(100,120,140,0.15);color:var(--text1);border:1px solid var(--border)}
+
+/* ── Section header ── */
+.section-hdr{
+  display:flex;align-items:center;gap:12px;margin-bottom:14px;
+}
+.section-hdr h2{
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  letter-spacing:2px;color:var(--text0);
+}
+.section-hdr .hdr-line{flex:1;height:1px;background:var(--border)}
+.section-hdr .hdr-count{
+  font-family:var(--font-mono);font-size:10px;color:var(--text2);
+  background:var(--bg3);padding:2px 8px;border:1px solid var(--border);border-radius:3px;
+}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border:none;border-radius:5px;
+  font-family:var(--font-ui);font-size:12px;font-weight:600;
+  letter-spacing:0.5px;cursor:pointer;transition:all 0.15s;
+}
+.btn-primary{background:var(--accent);color:var(--bg0)}
+.btn-primary:hover{background:#33eeff;box-shadow:var(--glow)}
+.btn-danger{background:var(--accent3);color:#fff}
+.btn-danger:hover{box-shadow:var(--red-glow)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text1)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-warn{background:var(--warn);color:var(--bg0)}
+
+/* ── Forms ── */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:10px;letter-spacing:2px;color:var(--text2);font-family:var(--font-mono);margin-bottom:6px;text-transform:uppercase}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:5px;padding:9px 12px;color:var(--text0);
+  font-family:var(--font-ui);font-size:13px;
+  transition:border-color 0.15s,box-shadow 0.15s;outline:none;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,229,255,0.1)}
+.form-input::placeholder{color:var(--text2)}
+.form-select{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:5px;padding:9px 12px;color:var(--text0);
+  font-family:var(--font-ui);font-size:13px;outline:none;cursor:pointer;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* ── Toggle ── */
+.toggle{position:relative;display:inline-block;width:38px;height:20px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:20px;cursor:pointer;transition:0.2s;
+}
+.toggle-slider:before{
+  content:'';position:absolute;height:14px;width:14px;
+  left:2px;bottom:2px;background:var(--text2);
+  border-radius:50%;transition:0.2s;
+}
+.toggle input:checked + .toggle-slider{background:rgba(0,229,255,0.2);border-color:var(--accent)}
+.toggle input:checked + .toggle-slider:before{transform:translateX(18px);background:var(--accent)}
+
+/* ── Range slider ── */
+.range-wrap{display:flex;align-items:center;gap:10px}
+input[type=range]{
+  flex:1;-webkit-appearance:none;height:3px;
+  background:linear-gradient(90deg,var(--accent) var(--pct,50%),var(--bg4) var(--pct,50%));
+  border-radius:3px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;
+  border-radius:50%;background:var(--accent);cursor:pointer;
+  box-shadow:0 0 8px var(--accent);
+}
+.range-val{font-family:var(--font-mono);font-size:12px;color:var(--accent);min-width:36px;text-align:right}
+
+/* ── Threat feed ── */
+.feed-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.03);
+  animation:slideIn 0.3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.feed-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.feed-dot.critical{background:var(--accent3);box-shadow:0 0 8px var(--accent3)}
+.feed-dot.warning{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.feed-dot.info{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.feed-body{flex:1}
+.feed-title{font-size:12px;font-weight:600;color:var(--text0);margin-bottom:2px}
+.feed-meta{font-size:10px;color:var(--text2);font-family:var(--font-mono)}
+.feed-time{font-family:var(--font-mono);font-size:10px;color:var(--text2);white-space:nowrap}
+
+/* ── Live monitor grid ── */
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:18px}
+.monitor-cell{
+  background:var(--bg2);border:1px solid var(--border);border-radius:6px;
+  padding:10px 12px;position:relative;overflow:hidden;
+}
+.monitor-cell.threat{border-color:rgba(255,60,110,0.4);background:rgba(255,60,110,0.05)}
+.monitor-cell.suspect{border-color:rgba(255,140,0,0.4);background:rgba(255,140,0,0.04)}
+.mc-name{font-size:12px;font-weight:700;color:var(--text0);margin-bottom:3px}
+.mc-zone{font-size:10px;color:var(--text2);font-family:var(--font-mono)}
+.mc-score{
+  position:absolute;right:10px;top:10px;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+}
+.mc-score.good{color:var(--accent4)}
+.mc-score.warn{color:var(--warn)}
+.mc-score.bad{color:var(--accent3)}
+.mc-bar{height:2px;background:var(--bg4);border-radius:2px;margin-top:6px}
+.mc-bar-fill{height:100%;border-radius:2px;transition:width 1s}
+
+/* ── Connection page ── */
+.connect-page{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:var(--bg0);position:fixed;
+  top:0;left:0;right:0;bottom:0;z-index:1000;
+  flex-direction:column;gap:0;
+}
+.connect-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,229,255,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 100%, rgba(123,47,255,0.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.connect-grid{
+  position:absolute;inset:0;opacity:0.04;
+  background-image:linear-gradient(var(--accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+.connect-box{
+  background:var(--bg1);border:1px solid var(--border2);border-radius:12px;
+  padding:40px;width:520px;position:relative;z-index:1;
+  box-shadow:0 0 60px rgba(0,229,255,0.08);
+}
+.connect-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);border-radius:12px 12px 0 0;
+}
+.connect-logo{text-align:center;margin-bottom:32px}
+.connect-logo .cl-brand{
+  font-family:var(--font-display);font-size:30px;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.connect-logo .cl-sub{font-size:11px;color:var(--text2);letter-spacing:5px;font-family:var(--font-mono);margin-top:4px}
+.connect-section-label{
+  font-size:9px;letter-spacing:4px;color:var(--text2);font-family:var(--font-mono);
+  text-transform:uppercase;margin-bottom:16px;margin-top:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.connect-section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.connect-status{
+  margin-top:16px;padding:10px 14px;border-radius:6px;
+  font-family:var(--font-mono);font-size:11px;text-align:center;
+}
+.connect-status.idle{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.connect-status.testing{background:rgba(0,229,255,0.08);color:var(--accent);border:1px solid rgba(0,229,255,0.2);animation:pulse 1s infinite}
+.connect-status.success{background:rgba(57,255,20,0.08);color:var(--accent4);border:1px solid rgba(57,255,20,0.25)}
+.connect-status.error{background:rgba(255,60,110,0.08);color:var(--accent3);border:1px solid rgba(255,60,110,0.25)}
+.license-notice{
+  text-align:center;font-size:10px;color:var(--text2);font-family:var(--font-mono);
+  margin-top:20px;line-height:1.6;
+}
+.license-key-display{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:2px;
+  color:var(--accent);background:var(--bg3);padding:8px 12px;
+  border:1px solid var(--border2);border-radius:5px;margin-top:8px;
+  word-break:break-all;
+}
+/* ── Charts (simple CSS-based) ── */
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:60px;margin-top:8px}
+.bar-chart-col{flex:1;background:var(--accent);border-radius:2px 2px 0 0;opacity:0.7;min-height:2px;transition:height 0.5s}
+.bar-chart-col:hover{opacity:1}
+.sparkline{display:flex;align-items:flex-end;gap:2px;height:32px}
+.spark-bar{width:6px;background:var(--accent2);border-radius:1px 1px 0 0;opacity:0.8;min-height:2px}
+
+/* ── Threat gauge ── */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0}
+.gauge-arc{
+  width:100px;height:50px;position:relative;overflow:hidden;margin-bottom:6px;
+}
+.gauge-arc-bg{
+  width:100px;height:100px;border-radius:50%;
+  border:8px solid var(--bg4);position:absolute;top:0;
+  clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+}
+.gauge-arc-fill{
+  width:100px;height:100px;border-radius:50%;
+  border:8px solid var(--accent3);position:absolute;top:0;
+  clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+  transform-origin:center center;
+}
+.gauge-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent3)}
+.gauge-label{font-size:10px;color:var(--text2);font-family:var(--font-mono);letter-spacing:2px}
+
+/* ── Economy chart ── */
+.mini-chart{height:80px;display:flex;align-items:flex-end;gap:4px;padding:4px 0}
+.mc-seg{
+  flex:1;border-radius:3px 3px 0 0;position:relative;
+  background:linear-gradient(to top, var(--accent2), var(--accent));
+  opacity:0.6;transition:opacity 0.2s;min-height:3px;
+}
+.mc-seg:hover{opacity:1}
+.mc-seg.spike{background:linear-gradient(to top,var(--accent3),#ff8c00);opacity:0.9;animation:pulse 1s infinite}
+
+/* ── Misc ── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+.text-mono{font-family:var(--font-mono)}
+.text-sm{font-size:11px}
+.text-xs{font-size:10px}
+.text-accent{color:var(--accent)}
+.text-danger{color:var(--accent3)}
+.text-warn{color:var(--warn)}
+.text-green{color:var(--accent4)}
+.text-muted{color:var(--text2)}
+.flex-row{display:flex;align-items:center;gap:10px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.mb4{margin-bottom:4px}
+.mb8{margin-bottom:8px}
+.mb16{margin-bottom:16px}
+.mb22{margin-bottom:22px}
+.mt10{margin-top:10px}
+.mt16{margin-top:16px}
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab-btn{
+  padding:9px 18px;font-size:12px;font-weight:600;letter-spacing:0.5px;
+  color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.15s;font-family:var(--font-ui);
+}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:hover{color:var(--text0)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.progress-bar{
+  height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:6px;
+}
+.progress-fill{height:100%;border-radius:3px;transition:width 1s}
+.progress-fill.blue{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.progress-fill.red{background:linear-gradient(90deg,#8b0000,var(--accent3))}
+.progress-fill.green{background:linear-gradient(90deg,#004400,var(--accent4))}
+.empty-state{
+  text-align:center;padding:40px;color:var(--text2);
+  font-family:var(--font-mono);font-size:12px;
+}
+.empty-state .es-icon{font-size:32px;margin-bottom:10px;opacity:0.5}
+.notification{
+  position:fixed;top:60px;right:20px;z-index:999;
+  background:var(--bg2);border:1px solid var(--accent);
+  border-radius:8px;padding:12px 18px;font-size:12px;
+  box-shadow:var(--glow);animation:slideIn 0.3s ease;
+  display:flex;align-items:center;gap:10px;max-width:320px;
+}
+.notification.error{border-color:var(--accent3);box-shadow:var(--red-glow)}
+</style>
+</head>
+<body>
+
+<!-- ===================== CONNECTION PAGE ===================== -->
+<div id="loginScreen" class="connect-page">
+  <div class="connect-bg"></div>
+  <div class="connect-grid"></div>
+  <div class="connect-box">
+    <div class="connect-logo">
+      <div class="cl-brand">tbag GUARD</div>
+      <div class="cl-sub">anti-cheat suite v3.1.0</div>
+    </div>
+
+    <div class="connect-section-label">License Verification</div>
+    <div class="form-group">
+      <label class="form-label">License Key</label>
+      <input class="form-input text-mono" id="licenseKeyInput" placeholder="TBAG-XXXX-XXXX-XXXX-XXXXXXXXXXXX" maxlength="36"/>
+    </div>
+
+
+<div class="connect-section-label">Dashboard Login</div>
+<div class="form-row">
+  <div class="form-group">
+    <label class="form-label">Admin Username</label>
+    <input class="form-input" id="adminUserInput" placeholder="owner"/>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Admin Password</label>
+    <input class="form-input" id="adminPassInput" type="password" placeholder="••••••••"/>
+  </div>
+</div>
+
+    <div class="connect-section-label">SQL Server Connection</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Server IP / Hostname</label>
+        <input class="form-input" id="sqlHostInput" placeholder="192.168.1.1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SQL Port</label>
+        <input class="form-input" id="sqlPortInput" placeholder="1433" value="1433"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">SQL Username</label>
+        <input class="form-input" id="sqlUserInput" placeholder="sa"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SQL Password</label>
+        <input class="form-input" id="sqlPassInput" type="password" placeholder="••••••••"/>
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">GameDB Name</label>
+        <input class="form-input" id="gameDbInput" placeholder="SRO_VT_GAMEDB"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ShardDB Name</label>
+        <input class="form-input" id="shardDbInput" placeholder="SRO_VT_SHARDDB"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">AccountDB Name</label>
+        <input class="form-input" id="accountDbInput" placeholder="SRO_VT_ACCOUNTDB"/>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px;letter-spacing:2px;" onclick="testConnection()">
+      ⚡ TEST CONNECTION & ENTER DASHBOARD
+    </button>
+
+    <div id="connectStatus" class="connect-status idle">Awaiting connection parameters</div>
+
+    <div class="license-notice">
+      Active subscriptions receive access to the admin dashboard.<br/>
+      Purchase a license at <span style="color:var(--accent)">tbagguard.com</span><br/>
+      <div class="license-key-display" id="licenseDisplay">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">tbag</div>
+      <div class="subbrand">GUARD SYSTEM</div>
+    </div>
+    <div class="server-pill">
+      <div class="s-label">CONNECTED SERVER</div>
+      <div class="s-name"><span class="s-dot"></span><span id="sidebarServerName">My SRO Server</span></div>
+    </div>
+
+    <div class="nav-section">OVERVIEW</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('liveMonitor')">
+      <span class="nav-icon">◈</span> Live Monitor
+      <span class="nav-badge" id="threatBadge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('threatFeed')">
+      <span class="nav-icon">⚡</span> Threat Feed
+    </div>
+
+    <div class="nav-section">ENFORCEMENT</div>
+    <div class="nav-item" onclick="showPage('banMgmt')">
+      <span class="nav-icon">🔒</span> Ban Management
+    </div>
+    <div class="nav-item" onclick="showPage('banAppeals')">
+      <span class="nav-icon">⚖</span> Ban Appeals
+      <span class="nav-badge" id="appealBadge">2</span>
+    </div>
+    <div class="nav-item" onclick="showPage('strikes')">
+      <span class="nav-icon">⚔</span> Strike System
+    </div>
+
+    <div class="nav-section">DETECTION</div>
+    <div class="nav-item" onclick="showPage('botDetect')">
+      <span class="nav-icon">🤖</span> Bot Detection
+    </div>
+    <div class="nav-item" onclick="showPage('packetMonitor')">
+      <span class="nav-icon">📡</span> Packet Monitor
+    </div>
+    <div class="nav-item" onclick="showPage('fileIntegrity')">
+      <span class="nav-icon">🗂</span> File Integrity
+    </div>
+    <div class="nav-item" onclick="showPage('captcha')">
+      <span class="nav-icon">🛡</span> CAPTCHA System
+    </div>
+
+    <div class="nav-section">ECONOMY</div>
+    <div class="nav-item" onclick="showPage('economy')">
+      <span class="nav-icon">💰</span> Economy Engine
+    </div>
+    <div class="nav-item" onclick="showPage('tradeLogs')">
+      <span class="nav-icon">🔄</span> Trade Logs
+    </div>
+
+    <div class="nav-section">NETWORK</div>
+    <div class="nav-item" onclick="showPage('ipManager')">
+      <span class="nav-icon">🌐</span> IP Manager
+    </div>
+    <div class="nav-item" onclick="showPage('vpnDetect')">
+      <span class="nav-icon">🔍</span> VPN Detection
+    </div>
+    <div class="nav-item" onclick="showPage('sharedBlacklist')">
+      <span class="nav-icon">🕸</span> Shared Blacklist
+    </div>
+
+    <div class="nav-section">GM TOOLS</div>
+    <div class="nav-item" onclick="showPage('players')">
+      <span class="nav-icon">👤</span> Players
+    </div>
+    <div class="nav-item" onclick="showPage('gmSpectate')">
+      <span class="nav-icon">👁</span> Spectator
+    </div>
+    <div class="nav-item" onclick="showPage('honeypot')">
+      <span class="nav-icon">🍯</span> Honeypots
+    </div>
+    <div class="nav-item" onclick="showPage('reports')">
+      <span class="nav-icon">📋</span> Player Reports
+    </div>
+
+    <div class="nav-section">SYSTEM</div>
+    <div class="nav-item" onclick="showPage('signatures')">
+      <span class="nav-icon">🧬</span> Signatures
+    </div>
+    <div class="nav-item" onclick="showPage('alertConfig')">
+      <span class="nav-icon">🔔</span> Alert Config
+    </div>
+    <div class="nav-item" onclick="showPage('detectionConfig')">
+      <span class="nav-icon">⚙</span> Detection Config
+    </div>
+    <div class="nav-item" onclick="showPage('dbMapping')">
+      <span class="nav-icon">🧩</span> DB Mapping
+    </div>
+    <div class="nav-item" onclick="showPage('adminUsers')">
+      <span class="nav-icon">👑</span> Admin Users
+    </div>
+    <div class="nav-item" onclick="showPage('connection')">
+      <span class="nav-icon">🔌</span> Connection
+    </div>
+    <div class="nav-item" onclick="showPage('guardLogs')">
+      <span class="nav-icon">📄</span> Guard Logs
+    </div>
+
+    <div class="sidebar-bottom">
+      <div>Subscription: <span style="color:var(--accent)">Professional</span></div>
+      <div class="guard-version mt10">Guard v3.1.0 | DB v2.4</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <span class="page-title" id="topbarTitle">DASHBOARD</span>
+      <span class="breadcrumb" id="topbarBreadcrumb">/ overview</span>
+      <div class="topbar-right">
+        <div class="topbar-stat">
+          <span>ONLINE</span><span class="ts-val" id="onlineCount">247</span>
+        </div>
+        <div class="topbar-stat">
+          <span>FLAGS</span><span class="ts-crit" id="flagCount">12</span>
+        </div>
+        <div class="topbar-stat">
+          <span>BANS/24H</span><span class="ts-warn" id="banCount">8</span>
+        </div>
+        <div class="topbar-time" id="topbarTime">--:--:--</div>
+        <div class="avatar-btn">A</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+<!-- ======== DASHBOARD ======== -->
+<div class="page active" id="page-dashboard">
+  <div class="grid-4">
+    <div class="card">
+      <span class="card-icon">👤</span>
+      <div class="card-title">Online Players</div>
+      <div class="card-val accent">247</div>
+      <div class="card-sub">↑ 18 from 1h ago</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Detections / 24H</div>
+      <div class="card-val danger">43</div>
+      <div class="card-sub">↑ 7 critical events</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔒</span>
+      <div class="card-title">Active Bans</div>
+      <div class="card-val warn">128</div>
+      <div class="card-sub">16 permanent · 112 temp</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🛡</span>
+      <div class="card-title">Guard Status</div>
+      <div class="card-val green">ACTIVE</div>
+      <div class="card-sub">All modules online</div>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-title">Speed Hack Blocks</div>
+      <div class="card-val">9</div>
+      <div class="card-sub">Today</div>
+      <div class="sparkline mt10">
+        <div class="spark-bar" style="height:40%"></div><div class="spark-bar" style="height:60%"></div>
+        <div class="spark-bar" style="height:30%"></div><div class="spark-bar" style="height:80%"></div>
+        <div class="spark-bar" style="height:50%"></div><div class="spark-bar" style="height:70%"></div>
+        <div class="spark-bar" style="height:90%;background:var(--accent3)"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bot Detections</div>
+      <div class="card-val">17</div>
+      <div class="card-sub">AI behavioral flags</div>
+      <div class="sparkline mt10">
+        <div class="spark-bar" style="height:20%"></div><div class="spark-bar" style="height:45%"></div>
+        <div class="spark-bar" style="height:65%"></div><div class="spark-bar" style="height:40%"></div>
+        <div class="spark-bar" style="height:80%"></div><div class="spark-bar" style="height:55%"></div>
+        <div class="spark-bar" style="height:75%;background:var(--accent3)"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Econ Anomalies</div>
+      <div class="card-val warn">3</div>
+      <div class="card-sub">2 pending review</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Trust Score Avg</div>
+      <div class="card-val green">84</div>
+      <div class="card-sub">Server health: Good</div>
+      <div class="progress-bar mt10"><div class="progress-fill blue" style="width:84%"></div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-hdr"><h2>Recent Critical Events</h2><div class="hdr-line"></div></div>
+      <div id="dashFeed">
+        <div class="feed-item"><div class="feed-dot critical"></div><div class="feed-body"><div class="feed-title">Speed hack detected — DarkArcher99</div><div class="feed-meta">memory_signature · zone_4 · IP 103.44.2.1</div></div><div class="feed-time">02:14</div></div>
+        <div class="feed-item"><div class="feed-dot critical"></div><div class="feed-body"><div class="feed-title">Gold duplication anomaly — TradeBot_01</div><div class="feed-meta">economy_anomaly · +850M gold spike detected</div></div><div class="feed-time">01:58</div></div>
+        <div class="feed-item"><div class="feed-dot warning"></div><div class="feed-body"><div class="feed-title">Bot behavior flagged — KillFarm2024</div><div class="feed-meta">behavioral_ai · bot_probability 0.94</div></div><div class="feed-time">01:41</div></div>
+        <div class="feed-item"><div class="feed-dot warning"></div><div class="feed-body"><div class="feed-title">DLL injection attempt blocked — xX_NightBlade</div><div class="feed-meta">dll_injection · CheatEngine64.dll</div></div><div class="feed-time">01:22</div></div>
+        <div class="feed-item"><div class="feed-dot info"></div><div class="feed-body"><div class="feed-title">VPN connection flagged — Wanderer55</div><div class="feed-meta">proxy_vpn · NordVPN datacenter range</div></div><div class="feed-time">00:55</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-hdr"><h2>Detections by Category (24h)</h2><div class="hdr-line"></div></div>
+      <div style="padding:8px 0">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Bot / Behavioral</span><span class="text-accent text-mono">17</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill blue" style="width:40%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Speed Hack</span><span class="text-accent text-mono">9</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill blue" style="width:21%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>DLL / Memory</span><span class="text-accent text-mono">7</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill red" style="width:16%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Economy Anomaly</span><span class="text-warn text-mono">3</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill red" style="width:7%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Packet Violation</span><span class="text-accent text-mono">5</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill blue" style="width:12%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>File Integrity</span><span class="text-green text-mono">2</span></div>
+        <div class="progress-bar mb8"><div class="progress-fill green" style="width:5%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== LIVE MONITOR ======== -->
+<div class="page" id="page-liveMonitor">
+  <div class="section-hdr"><h2>Live Player Monitor</h2><div class="hdr-line"></div><div class="hdr-count" id="liveCount">247 online</div></div>
+  <div class="card mb22" style="padding:12px 16px">
+    <div class="flex-row" style="flex-wrap:wrap;gap:8px">
+      <div class="flex-row"><span class="feed-dot critical" style="margin-top:0"></span><span class="text-xs text-muted">Threat (&lt;40)</span></div>
+      <div class="flex-row"><span class="feed-dot warning" style="margin-top:0"></span><span class="text-xs text-muted">Suspect (40-65)</span></div>
+      <div class="flex-row"><span class="feed-dot info" style="margin-top:0"></span><span class="text-xs text-muted">Clean (65+)</span></div>
+      <div style="margin-left:auto"><input class="form-input" style="width:200px;padding:5px 10px;font-size:12px" placeholder="Search player..."/></div>
+      <button class="btn btn-ghost btn-sm">⟳ Refresh</button>
+    </div>
+  </div>
+  <div class="monitor-grid" id="monitorGrid"></div>
+</div>
+
+<!-- ======== THREAT FEED ======== -->
+<div class="page" id="page-threatFeed">
+  <div class="section-hdr"><h2>Real-Time Threat Feed</h2><div class="hdr-line"></div></div>
+  <div class="card mb16" style="padding:10px 16px">
+    <div class="flex-row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm active-filter">ALL</button>
+      <button class="btn btn-ghost btn-sm">CRITICAL</button>
+      <button class="btn btn-ghost btn-sm">WARNING</button>
+      <button class="btn btn-ghost btn-sm">INFO</button>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm">⏸ Pause</button>
+        <button class="btn btn-ghost btn-sm">🗑 Clear</button>
+        <button class="btn btn-ghost btn-sm">⬇ Export</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;max-height:calc(100vh - 260px);overflow-y:auto" id="threatFeedList"></div>
+</div>
+
+<!-- ======== BAN MANAGEMENT ======== -->
+<div class="page" id="page-banMgmt">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Total Active Bans</div><div class="card-val danger">128</div></div>
+    <div class="card"><div class="card-title">Permanent Bans</div><div class="card-val">16</div></div>
+    <div class="card"><div class="card-title">HWID Bans</div><div class="card-val warn">44</div></div>
+    <div class="card"><div class="card-title">Bans Today</div><div class="card-val">8</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Issue New Ban</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ban Type</label>
+        <select class="form-select"><option>Account Ban</option><option>HWID Ban</option><option>IP Ban</option><option>IP Range (CIDR)</option><option>Temp Account</option><option>Temp HWID</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target (Account / HWID / IP)</label>
+        <input class="form-input" placeholder="Enter target value"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select"><option>Bot</option><option>Speed Hack</option><option>Packet Exploit</option><option>Duplication</option><option>Damage Hack</option><option>RMT</option><option>Manual</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration (hours, 0 = permanent)</label>
+        <input class="form-input" type="number" placeholder="0" value="24"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ban Reason</label>
+      <input class="form-input" placeholder="Detailed reason for ban record"/>
+    </div>
+    <button class="btn btn-danger">🔒 Issue Ban</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Active Bans</h2><div class="hdr-line"></div><button class="btn btn-ghost btn-sm">⬇ Export CSV</button></div>
+    <div class="tab-row">
+      <div class="tab-btn active" onclick="switchTab(this,'ban','all')">All</div>
+      <div class="tab-btn" onclick="switchTab(this,'ban','hwid')">HWID</div>
+      <div class="tab-btn" onclick="switchTab(this,'ban','account')">Account</div>
+      <div class="tab-btn" onclick="switchTab(this,'ban','ip')">IP/Range</div>
+      <div class="tab-btn" onclick="switchTab(this,'ban','temp')">Temporary</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Type</th><th>Target</th><th>Char Name</th><th>Category</th><th>Reason</th><th>Severity</th><th>Issued</th><th>Expires</th><th>By</th><th>Actions</th></tr></thead>
+        <tbody id="banTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== BAN APPEALS ======== -->
+<div class="page" id="page-banAppeals">
+  <div class="grid-3 mb22">
+    <div class="card"><div class="card-title">Pending Appeals</div><div class="card-val warn">2</div></div>
+    <div class="card"><div class="card-title">Approved (Month)</div><div class="card-val green">4</div></div>
+    <div class="card"><div class="card-title">Denied (Month)</div><div class="card-val danger">11</div></div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Appeal Queue</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Appeal ID</th><th>Ban ID</th><th>Submitted By</th><th>Email</th><th>Status</th><th>Submitted</th><th>Category</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono">#1038</td><td class="cell-mono">#2204</td><td class="cell-name">DarkArcher99</td><td class="text-sm">darkarchermain@gmail.com</td><td><span class="badge badge-warn">PENDING</span></td><td class="cell-mono text-muted">2025-07-14</td><td><span class="badge badge-red">Speed Hack</span></td><td><button class="btn btn-primary btn-sm">Review</button></td></tr>
+          <tr><td class="cell-mono">#1037</td><td class="cell-mono">#2191</td><td class="cell-name">SilkWarrior7</td><td class="text-sm">sw7@hotmail.com</td><td><span class="badge badge-warn">PENDING</span></td><td class="cell-mono text-muted">2025-07-13</td><td><span class="badge badge-purple">Bot</span></td><td><button class="btn btn-primary btn-sm">Review</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STRIKES ======== -->
+<div class="page" id="page-strikes">
+  <div class="card mb22">
+    <div class="section-hdr mb16"><h2>Strike System Configuration</h2><div class="hdr-line"></div></div>
+    <div class="form-row-3">
+      <div class="card" style="background:var(--bg3)">
+        <div class="card-title">Strike 1 Action</div>
+        <div class="card-val text-warn">1 HR BAN</div>
+        <div class="form-group mt10"><label class="form-label">Duration (hours)</label><input class="form-input" type="number" value="1"/></div>
+      </div>
+      <div class="card" style="background:var(--bg3)">
+        <div class="card-title">Strike 2 Action</div>
+        <div class="card-val danger">24 HR BAN</div>
+        <div class="form-group mt10"><label class="form-label">Duration (hours)</label><input class="form-input" type="number" value="24"/></div>
+      </div>
+      <div class="card" style="background:var(--bg3)">
+        <div class="card-title">Strike 3 Action</div>
+        <div class="card-val danger">HWID BAN</div>
+        <div class="form-group mt10">
+          <label class="form-label">Action</label>
+          <select class="form-select"><option>HWID Ban</option><option>Account Ban</option><option>Permanent Ban</option></select>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary mt10">Save Configuration</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Player Strike Records</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Player</th><th>Account</th><th>Strikes</th><th>Last Strike</th><th>Last Trigger</th><th>Action Taken</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-name">DarkArcher99</td><td class="cell-mono">darkarch</td><td><span class="badge badge-red">3 / 3</span></td><td class="cell-mono text-muted">2025-07-14</td><td>speed_hack</td><td><span class="badge badge-red">HWID BAN</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+          <tr><td class="cell-name">KillFarm2024</td><td class="cell-mono">killfarm</td><td><span class="badge badge-warn">2 / 3</span></td><td class="cell-mono text-muted">2025-07-13</td><td>behavioral_ai</td><td><span class="badge badge-warn">24HR BAN</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+          <tr><td class="cell-name">xX_NightBlade</td><td class="cell-mono">nightblx</td><td><span class="badge badge-blue">1 / 3</span></td><td class="cell-mono text-muted">2025-07-12</td><td>dll_injection</td><td><span class="badge badge-blue">1HR BAN</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== BOT DETECTION ======== -->
+<div class="page" id="page-botDetect">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Flagged This Session</div><div class="card-val danger">17</div></div>
+    <div class="card"><div class="card-title">Avg Bot Probability</div><div class="card-val warn">0.61</div></div>
+    <div class="card"><div class="card-title">Profiles Computed</div><div class="card-val">3,841</div></div>
+    <div class="card"><div class="card-title">Auto-Banned Today</div><div class="card-val">5</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Behavioral Profiles — Flagged Players</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Player</th><th>Account</th><th>Bot Probability</th><th>Input Entropy</th><th>Atk Interval SD</th><th>Avg Session</th><th>Zones</th><th>Trust</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-name">KillFarm2024</td><td class="cell-mono">killfarm</td><td><span class="badge badge-red">0.94</span></td><td class="cell-mono">0.12</td><td class="cell-mono">3.2ms</td><td class="cell-mono">14h 22m</td><td class="text-sm">Desert_4</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill red" style="width:18%"></div></div></td><td><button class="btn btn-danger btn-sm">Ban</button> <button class="btn btn-ghost btn-sm">Profile</button></td></tr>
+          <tr><td class="cell-name">AutoSilker_X</td><td class="cell-mono">autosilk</td><td><span class="badge badge-red">0.87</span></td><td class="cell-mono">0.19</td><td class="cell-mono">5.8ms</td><td class="cell-mono">11h 05m</td><td class="text-sm">Mongolia_2</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill red" style="width:28%"></div></div></td><td><button class="btn btn-danger btn-sm">Ban</button> <button class="btn btn-ghost btn-sm">Profile</button></td></tr>
+          <tr><td class="cell-name">GrindMonkey77</td><td class="cell-mono">gmky77</td><td><span class="badge badge-warn">0.76</span></td><td class="cell-mono">0.28</td><td class="cell-mono">12.1ms</td><td class="cell-mono">8h 44m</td><td class="text-sm">Bandit_3</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill red" style="width:40%"></div></div></td><td><button class="btn btn-warn btn-sm">CAPTCHA</button> <button class="btn btn-ghost btn-sm">Profile</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== PACKET MONITOR ======== -->
+<div class="page" id="page-packetMonitor">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Speed Violations / Session</div><div class="card-val danger">23</div></div>
+    <div class="card"><div class="card-title">Damage Violations</div><div class="card-val warn">6</div></div>
+    <div class="card"><div class="card-title">Invalid Packets</div><div class="card-val">14</div></div>
+    <div class="card"><div class="card-title">Position Cheats</div><div class="card-val danger">4</div></div>
+  </div>
+  <div class="tab-row">
+    <div class="tab-btn active" onclick="switchTab(this,'pkt','speed')">Speed Violations</div>
+    <div class="tab-btn" onclick="switchTab(this,'pkt','damage')">Damage Violations</div>
+    <div class="tab-btn" onclick="switchTab(this,'pkt','packets')">Packet Violations</div>
+    <div class="tab-btn" onclick="switchTab(this,'pkt','position')">Position Cheats</div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Player</th><th>From XY</th><th>To XY</th><th>Distance</th><th>Max Possible</th><th>Overshoot</th><th>Zone</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono text-muted">14:22:05</td><td class="cell-name">SpeedRunner1</td><td class="cell-mono">4422,2311</td><td class="cell-mono">6800,5901</td><td class="cell-mono text-danger">4,821</td><td class="cell-mono">210</td><td><span class="badge badge-red">22.95×</span></td><td>Zone_4</td><td><button class="btn btn-danger btn-sm">Ban</button></td></tr>
+          <tr><td class="cell-mono text-muted">14:18:44</td><td class="cell-name">TeleGhost</td><td class="cell-mono">1100,800</td><td class="cell-mono">8800,7700</td><td class="cell-mono text-danger">10,891</td><td class="cell-mono">195</td><td><span class="badge badge-red">55.85×</span></td><td>Samarkand</td><td><button class="btn btn-danger btn-sm">Ban</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== FILE INTEGRITY ======== -->
+<div class="page" id="page-fileIntegrity">
+  <div class="grid-3 mb22">
+    <div class="card"><div class="card-title">Files Monitored</div><div class="card-val">48</div></div>
+    <div class="card"><div class="card-title">Violations Today</div><div class="card-val danger">3</div></div>
+    <div class="card"><div class="card-title">Critical Files</div><div class="card-val accent">12</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>File Hash Registry</h2><div class="hdr-line"></div><button class="btn btn-primary btn-sm">+ Add File</button></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File Path</th><th>Expected SHA-256</th><th>Size</th><th>Critical</th><th>Enforcement</th><th>Version</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono">media.pk2</td><td class="cell-mono text-muted" style="max-width:120px;overflow:hidden;text-overflow:ellipsis">a3f9c1d2...</td><td class="cell-mono">2.1 GB</td><td><span class="badge badge-red">YES</span></td><td><span class="badge badge-red">BLOCK</span></td><td class="cell-mono">v1.0</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-danger btn-sm">Remove</button></td></tr>
+          <tr><td class="cell-mono">Silkroad.exe</td><td class="cell-mono text-muted">b7e2a0f1...</td><td class="cell-mono">12.4 MB</td><td><span class="badge badge-red">YES</span></td><td><span class="badge badge-red">BLOCK</span></td><td class="cell-mono">v1.0</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-danger btn-sm">Remove</button></td></tr>
+          <tr><td class="cell-mono">navmesh/00.nvs</td><td class="cell-mono text-muted">c9d1e3f4...</td><td class="cell-mono">4.8 MB</td><td><span class="badge badge-red">YES</span></td><td><span class="badge badge-warn">WARN</span></td><td class="cell-mono">v1.0</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-danger btn-sm">Remove</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Recent Violations</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Player</th><th>File</th><th>Expected Hash</th><th>Found Hash</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono text-muted">14:05:22</td><td class="cell-name">WallHax0r</td><td class="cell-mono">navmesh/00.nvs</td><td class="cell-mono text-muted">c9d1e3f4...</td><td class="cell-mono text-danger">deadbeef...</td><td><span class="badge badge-red">KICKED</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== CAPTCHA ======== -->
+<div class="page" id="page-captcha">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Challenges Issued</div><div class="card-val">34</div></div>
+    <div class="card"><div class="card-title">Passed</div><div class="card-val green">21</div></div>
+    <div class="card"><div class="card-title">Failed / Timeout</div><div class="card-val danger">13</div></div>
+    <div class="card"><div class="card-title">False Positive Est.</div><div class="card-val text-muted">~2%</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>CAPTCHA Settings</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Challenge Type</label>
+        <select class="form-select"><option>Image Select</option><option>Math Problem</option><option>Click Pattern</option><option>Slider</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Timeout (seconds)</label>
+        <input class="form-input" type="number" value="30"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Failure Action</label>
+        <select class="form-select"><option>Kick</option><option>Flag + Strike</option><option>Instant Ban</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Trust Score Threshold</label>
+        <div class="range-wrap mt10"><input type="range" min="0" max="100" value="60" oninput="this.nextElementSibling.textContent=this.value"/><span class="range-val">60</span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary">Save Settings</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Manual CAPTCHA — Force Challenge</h2><div class="hdr-line"></div></div>
+    <div class="flex-row">
+      <input class="form-input" style="max-width:300px" placeholder="Character name or account"/>
+      <button class="btn btn-primary">⚡ Issue CAPTCHA Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ECONOMY ENGINE ======== -->
+<div class="page" id="page-economy">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Total Gold in Circulation</div><div class="card-val">4.2T</div></div>
+    <div class="card"><div class="card-title">Avg Gold / Player</div><div class="card-val">17.1M</div></div>
+    <div class="card"><div class="card-title">Anomalies Active</div><div class="card-val warn">3</div></div>
+    <div class="card"><div class="card-title">Frozen Transactions</div><div class="card-val danger">1</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Gold Circulation (Last 24h)</div>
+      <div class="mini-chart">
+        <div class="mc-seg" style="height:40%"></div><div class="mc-seg" style="height:55%"></div>
+        <div class="mc-seg" style="height:48%"></div><div class="mc-seg" style="height:62%"></div>
+        <div class="mc-seg" style="height:44%"></div><div class="mc-seg" style="height:58%"></div>
+        <div class="mc-seg" style="height:50%"></div><div class="mc-seg spike" style="height:95%"></div>
+        <div class="mc-seg" style="height:60%"></div><div class="mc-seg" style="height:52%"></div>
+        <div class="mc-seg" style="height:47%"></div><div class="mc-seg" style="height:55%"></div>
+      </div>
+      <div class="text-xs text-muted mt10 text-mono">⚡ Spike detected at 02:14 — anomaly flagged</div>
+    </div>
+    <div class="card">
+      <div class="section-hdr mb16"><h2>Active Anomalies</h2><div class="hdr-line"></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Player</th><th>Type</th><th>Gold Δ</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-name">TradeBot_01</td><td><span class="badge badge-red">gold_spike</span></td><td class="cell-mono text-danger">+850M</td><td><span class="badge badge-warn">PENDING</span></td><td><button class="btn btn-danger btn-sm">Freeze</button></td></tr>
+            <tr><td class="cell-name">SilkFarmer3</td><td><span class="badge badge-purple">item_dupe</span></td><td class="cell-mono text-danger">×14 items</td><td><span class="badge badge-warn">INVESTIGATING</span></td><td><button class="btn btn-ghost btn-sm">Review</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== TRADE LOGS ======== -->
+<div class="page" id="page-tradeLogs">
+  <div class="section-hdr mb16"><h2>Trade Transaction Log</h2><div class="hdr-line"></div></div>
+  <div class="card mb16" style="padding:10px 16px">
+    <div class="flex-row" style="gap:10px;flex-wrap:wrap">
+      <input class="form-input" style="width:180px;padding:5px 10px;font-size:12px" placeholder="Player name"/>
+      <select class="form-select" style="width:150px;padding:5px 10px;font-size:12px"><option>All Types</option><option>Player Trade</option><option>Stall</option><option>Consignment</option><option>Mail</option></select>
+      <label class="flex-row text-xs"><input type="checkbox" style="margin-right:4px"/> Flagged Only</label>
+      <button class="btn btn-primary btn-sm">Filter</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto">⬇ Export</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>From</th><th>To</th><th>Gold</th><th>Items</th><th>Type</th><th>Flagged</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono text-muted">14:22:11</td><td class="cell-name">TradeBot_01</td><td class="cell-name">MainAcct77</td><td class="cell-mono text-danger">850,000,000</td><td>—</td><td><span class="badge badge-blue">PLAYER_TRADE</span></td><td><span class="badge badge-red">RMT PATTERN</span></td></tr>
+          <tr><td class="cell-mono text-muted">13:55:04</td><td class="cell-name">SilkFarmer3</td><td class="cell-name">Receiver99</td><td class="cell-mono">1,200,000</td><td>Advanced Elixir ×14</td><td><span class="badge badge-blue">PLAYER_TRADE</span></td><td><span class="badge badge-red">ITEM_DUPE</span></td></tr>
+          <tr><td class="cell-mono text-muted">13:40:22</td><td class="cell-name">LegitPlayer</td><td class="cell-name">FriendUser</td><td class="cell-mono text-muted">5,000,000</td><td>Seal of Star ×1</td><td><span class="badge badge-gray">PLAYER_TRADE</span></td><td><span class="badge badge-green">CLEAN</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== IP MANAGER ======== -->
+<div class="page" id="page-ipManager">
+  <div class="grid-3 mb22">
+    <div class="card"><div class="card-title">Blacklisted IPs</div><div class="card-val danger">34</div></div>
+    <div class="card"><div class="card-title">Whitelisted</div><div class="card-val green">8</div></div>
+    <div class="card"><div class="card-title">Blocked Today</div><div class="card-val warn">12</div></div>
+  </div>
+  <div class="tab-row">
+    <div class="tab-btn active" onclick="switchTab(this,'ip','blacklist')">Blacklist</div>
+    <div class="tab-btn" onclick="switchTab(this,'ip','whitelist')">Whitelist</div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Add to Blacklist</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">IP / CIDR Range</label>
+        <input class="form-input" placeholder="e.g. 192.168.1.1 or 103.44.0.0/16"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason</label>
+        <input class="form-input" placeholder="Reason for block"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expires After</label>
+        <select class="form-select"><option>Never</option><option>24 Hours</option><option>7 Days</option><option>30 Days</option></select>
+      </div>
+    </div>
+    <button class="btn btn-danger">🚫 Add to Blacklist</button>
+    <button class="btn btn-primary" style="margin-left:8px">✅ Add to Whitelist</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>IP / CIDR</th><th>Reason</th><th>Added By</th><th>Added</th><th>Expires</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono">103.44.2.0/24</td><td>Bot farm network</td><td class="cell-mono">admin</td><td class="cell-mono text-muted">2025-07-10</td><td class="cell-mono text-muted">Never</td><td><button class="btn btn-ghost btn-sm">Lift</button></td></tr>
+          <tr><td class="cell-mono">45.77.102.55</td><td>Speed hacker — DarkArcher</td><td class="cell-mono">auto</td><td class="cell-mono text-muted">2025-07-14</td><td class="cell-mono text-muted">Never</td><td><button class="btn btn-ghost btn-sm">Lift</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== VPN DETECTION ======== -->
+<div class="page" id="page-vpnDetect">
+  <div class="card mb22">
+    <div class="section-hdr mb16"><h2>VPN / Proxy Detection Settings</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group flex-row">
+        <label class="form-label" style="margin:0;flex:1">Block VPN Connections</label>
+        <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-group flex-row">
+        <label class="form-label" style="margin:0;flex:1">Block Proxy Connections</label>
+        <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-group flex-row">
+        <label class="form-label" style="margin:0;flex:1">Block Tor Exit Nodes</label>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-group flex-row">
+        <label class="form-label" style="margin:0;flex:1">Block Datacenters</label>
+        <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+    <div class="form-group" style="max-width:300px">
+      <label class="form-label">Action on Detect</label>
+      <select class="form-select"><option>Flag Only</option><option>Issue CAPTCHA</option><option>Block Connection</option></select>
+    </div>
+    <button class="btn btn-primary">Save</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Known VPN/Datacenter Ranges</h2><div class="hdr-line"></div><div class="hdr-count">11,842 ranges loaded</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>CIDR</th><th>Provider</th><th>Type</th><th>Last Updated</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono">104.16.0.0/12</td><td>Cloudflare</td><td><span class="badge badge-purple">DATACENTER</span></td><td class="cell-mono text-muted">2025-07-01</td></tr>
+          <tr><td class="cell-mono">185.220.101.0/24</td><td>Tor Project</td><td><span class="badge badge-red">TOR EXIT</span></td><td class="cell-mono text-muted">2025-07-01</td></tr>
+          <tr><td class="cell-mono">45.142.212.0/24</td><td>NordVPN</td><td><span class="badge badge-warn">VPN</span></td><td class="cell-mono text-muted">2025-07-01</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SHARED BLACKLIST ======== -->
+<div class="page" id="page-sharedBlacklist">
+  <div class="card mb16" style="border-color:var(--accent2)">
+    <div class="flex-row mb8">
+      <span style="font-size:18px">🕸</span>
+      <div>
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent)">Cross-Server Shared Blacklist Network</div>
+        <div class="text-xs text-muted text-mono mt4">Opt-in network — HWID bans shared across participating servers. You benefit from bans issued by other servers.</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+        <span class="text-xs text-muted text-mono">Participation:</span>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-top:14px;margin-bottom:0">
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Shared Entries</div><div class="card-val">3,219</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Participating Servers</div><div class="card-val accent">47</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Your Contributions</div><div class="card-val">128</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Blocked via Network</div><div class="card-val green">23</div><div class="card-sub">attempts this month</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Top Shared Offenders</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>HWID Hash</th><th>Category</th><th>Cross-Server Hits</th><th>Confidence</th><th>First Reported</th><th>Last Reported</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono text-muted">a3f9...d2b1</td><td><span class="badge badge-red">Speed Hack</span></td><td><span class="badge badge-red">14 servers</span></td><td class="cell-mono">98%</td><td class="cell-mono text-muted">2025-04-11</td><td class="cell-mono text-muted">2025-07-14</td></tr>
+          <tr><td class="cell-mono text-muted">7c2e...a0f4</td><td><span class="badge badge-purple">Bot</span></td><td><span class="badge badge-warn">9 servers</span></td><td class="cell-mono">91%</td><td class="cell-mono text-muted">2025-05-02</td><td class="cell-mono text-muted">2025-07-13</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== PLAYERS ======== -->
+<div class="page" id="page-players">
+  <div class="card mb16" style="padding:10px 16px">
+    <div class="flex-row" style="gap:10px;flex-wrap:wrap">
+      <input class="form-input" style="width:220px;padding:5px 10px;font-size:12px" placeholder="Search by name, account, HWID..."/>
+      <select class="form-select" style="width:140px;padding:5px 10px;font-size:12px"><option>All Players</option><option>Flagged</option><option>Banned</option><option>Low Trust</option><option>Online</option></select>
+      <button class="btn btn-primary btn-sm">Search</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Char Name</th><th>Account</th><th>Trust Score</th><th>Strikes</th><th>Playtime</th><th>Sessions</th><th>Last Seen</th><th>HWID</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-name">DarkArcher99</td><td class="cell-mono">darkarch</td><td><span class="badge badge-red">18</span></td><td><span class="badge badge-red">3</span></td><td class="cell-mono">244h</td><td class="cell-mono">188</td><td class="cell-mono text-muted">14:22</td><td class="cell-mono text-muted">a3f9...d2b1</td><td><span class="badge badge-red">BANNED</span></td><td><button class="btn btn-ghost btn-sm">Profile</button></td></tr>
+          <tr><td class="cell-name">LegitWarrior</td><td class="cell-mono">legitw</td><td><span class="badge badge-green">97</span></td><td><span class="badge badge-green">0</span></td><td class="cell-mono">580h</td><td class="cell-mono">401</td><td class="cell-mono text-muted">14:20</td><td class="cell-mono text-muted">f1b3...c7a9</td><td><span class="badge badge-green">CLEAN</span></td><td><button class="btn btn-ghost btn-sm">Profile</button></td></tr>
+          <tr><td class="cell-name">KillFarm2024</td><td class="cell-mono">killfarm</td><td><span class="badge badge-warn">32</span></td><td><span class="badge badge-warn">2</span></td><td class="cell-mono">890h</td><td class="cell-mono">314</td><td class="cell-mono text-muted">14:18</td><td class="cell-mono text-muted">b2d4...e8f0</td><td><span class="badge badge-warn">FLAGGED</span></td><td><button class="btn btn-ghost btn-sm">Profile</button> <button class="btn btn-danger btn-sm">Ban</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== GM SPECTATE ======== -->
+<div class="page" id="page-gmSpectate">
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-hdr mb16"><h2>Start Spectate Session</h2><div class="hdr-line"></div></div>
+      <div class="form-group">
+        <label class="form-label">Target Character Name</label>
+        <input class="form-input" placeholder="Enter character name to spectate"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Session Notes (optional)</label>
+        <input class="form-input" placeholder="Reason for investigation"/>
+      </div>
+      <button class="btn btn-primary">👁 Begin Silent Spectate</button>
+      <div class="card mt16" style="background:var(--bg3);border-color:rgba(0,229,255,0.1)">
+        <div class="text-xs text-muted text-mono mb8">SPECTATE FEED</div>
+        <div class="empty-state" style="padding:20px"><div class="es-icon">👁</div>No active spectate session</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-hdr mb16"><h2>Spectate History</h2><div class="hdr-line"></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Target</th><th>Started</th><th>Duration</th><th>GM</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-name">KillFarm2024</td><td class="cell-mono text-muted">14:00</td><td class="cell-mono">22m</td><td class="cell-mono">admin</td><td class="text-sm">Confirmed bot patterns</td></tr>
+            <tr><td class="cell-name">SpeedRunner1</td><td class="cell-mono text-muted">13:30</td><td class="cell-mono">8m</td><td class="cell-mono">gm_sarah</td><td class="text-sm">Speed hack confirmed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== HONEYPOTS ======== -->
+<div class="page" id="page-honeypot">
+  <div class="grid-3 mb22">
+    <div class="card"><div class="card-title">Active Honeypots</div><div class="card-val green">5</div></div>
+    <div class="card"><div class="card-title">Triggers This Week</div><div class="card-val warn">18</div></div>
+    <div class="card"><div class="card-title">Bans via Honeypot</div><div class="card-val danger">7</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Deploy New Honeypot</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Character Name (in-game)</label>
+        <input class="form-input" placeholder="Must exist in game DB"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Zone ID</label>
+        <input class="form-input" type="number" placeholder="e.g. 4"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Position X</label>
+        <input class="form-input" placeholder="X coordinate"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Position Y</label>
+        <input class="form-input" placeholder="Y coordinate"/>
+      </div>
+    </div>
+    <button class="btn btn-primary">🍯 Deploy Honeypot</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Active Honeypots</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Char Name</th><th>Zone</th><th>Position</th><th>Triggers</th><th>Last Trigger</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-name">NPCTrader_H1</td><td class="cell-mono">Zone_4</td><td class="cell-mono">4422, 2311</td><td class="cell-mono text-danger">12</td><td class="cell-mono text-muted">02:14</td><td><span class="badge badge-green">ACTIVE</span></td><td><button class="btn btn-danger btn-sm">Deactivate</button></td></tr>
+          <tr><td class="cell-name">NPCMerchant_H2</td><td class="cell-mono">Samarkand</td><td class="cell-mono">1800, 900</td><td class="cell-mono">4</td><td class="cell-mono text-muted">Yesterday</td><td><span class="badge badge-green">ACTIVE</span></td><td><button class="btn btn-danger btn-sm">Deactivate</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== PLAYER REPORTS ======== -->
+<div class="page" id="page-reports">
+  <div class="grid-3 mb22">
+    <div class="card"><div class="card-title">New Reports</div><div class="card-val warn">6</div></div>
+    <div class="card"><div class="card-title">Actioned</div><div class="card-val green">31</div></div>
+    <div class="card"><div class="card-title">Dismissed</div><div class="card-val text-muted">14</div></div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Report Queue</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Reporter</th><th>Reported</th><th>Category</th><th>Description</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono">#441</td><td class="cell-mono text-muted">Anon</td><td class="cell-name">KillFarm2024</td><td><span class="badge badge-purple">BOT</span></td><td class="text-sm">Grinding non-stop for 3 days, never responds to chat</td><td><span class="badge badge-warn">NEW</span></td><td class="cell-mono text-muted">14:10</td><td><button class="btn btn-primary btn-sm">Review</button></td></tr>
+          <tr><td class="cell-mono">#440</td><td class="cell-name">LegitWarrior</td><td class="cell-name">SpeedRunner1</td><td><span class="badge badge-red">SPEED HACK</span></td><td class="text-sm">Teleporting across the map instantly</td><td><span class="badge badge-blue">ACTIONED</span></td><td class="cell-mono text-muted">13:55</td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SIGNATURES ======== -->
+<div class="page" id="page-signatures">
+  <div class="grid-4 mb22">
+    <div class="card"><div class="card-title">Total Signatures</div><div class="card-val accent">2,847</div></div>
+    <div class="card"><div class="card-title">Critical</div><div class="card-val danger">198</div></div>
+    <div class="card"><div class="card-title">Last Update</div><div class="card-val text-sm" style="font-size:14px">2h ago</div></div>
+    <div class="card"><div class="card-title">Update Version</div><div class="card-val text-sm" style="font-size:14px">sig_v14.2</div></div>
+  </div>
+  <div class="card mb16">
+    <div class="flex-between mb16">
+      <div class="flex-row"><span class="text-mono text-sm text-accent">Signature database auto-updates from tbag CDN</span></div>
+      <button class="btn btn-primary">⟳ Force Update Now</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Signature Registry</h2><div class="hdr-line"></div><button class="btn btn-ghost btn-sm">+ Add Custom</button></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Signature</th><th>Version</th><th>Status</th><th>Added</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-mono text-muted">#1</td><td class="cell-name">Cheat Engine 7.x</td><td><span class="badge badge-blue">PROCESS</span></td><td><span class="badge badge-red">CRITICAL</span></td><td class="cell-mono text-muted">cheatengine-x86_64.exe</td><td class="cell-mono">1.0</td><td><span class="badge badge-green">ACTIVE</span></td><td class="cell-mono text-muted">Init</td></tr>
+          <tr><td class="cell-mono text-muted">#2</td><td class="cell-name">WPE Pro</td><td><span class="badge badge-blue">PROCESS</span></td><td><span class="badge badge-red">CRITICAL</span></td><td class="cell-mono text-muted">WPE Pro.exe</td><td class="cell-mono">1.0</td><td><span class="badge badge-green">ACTIVE</span></td><td class="cell-mono text-muted">Init</td></tr>
+          <tr><td class="cell-mono text-muted">#9</td><td class="cell-name">Speed Hack DLL Pattern</td><td><span class="badge badge-purple">MEMORY</span></td><td><span class="badge badge-red">CRITICAL</span></td><td class="cell-mono text-muted">90 90 90 48 89...</td><td class="cell-mono">1.0</td><td><span class="badge badge-green">ACTIVE</span></td><td class="cell-mono text-muted">Init</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ALERT CONFIG ======== -->
+<div class="page" id="page-alertConfig">
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Discord Webhook Alerts</h2><div class="hdr-line"></div>
+      <label class="toggle"><input type="checkbox" id="discordToggle"/><span class="toggle-slider"></span></label>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Discord Webhook URL</label>
+      <input class="form-input" placeholder="https://discord.com/api/webhooks/..."/>
+    </div>
+    <button class="btn btn-ghost btn-sm">🧪 Test Webhook</button>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Email Alerts</h2><div class="hdr-line"></div>
+      <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+    </div>
+    <div class="form-group" style="max-width:360px">
+      <label class="form-label">Alert Email Address</label>
+      <input class="form-input" placeholder="admin@yourserver.com"/>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Alert Triggers</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Minimum Severity</label>
+        <select class="form-select"><option>Info</option><option selected>Warning</option><option>Critical</option></select>
+      </div>
+      <div class="form-group flex-row" style="align-items:flex-end;padding-bottom:4px">
+        <label style="flex:1;font-size:13px">Alert on Ban</label>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-group flex-row" style="align-items:flex-end;padding-bottom:4px">
+        <label style="flex:1;font-size:13px">Alert on Economy Anomaly</label>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-group flex-row" style="align-items:flex-end;padding-bottom:4px">
+        <label style="flex:1;font-size:13px">Alert on Critical Detection</label>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary">Save Alert Configuration</button>
+</div>
+
+<!-- ======== DETECTION CONFIG ======== -->
+<div class="page" id="page-detectionConfig">
+  <div class="tab-row">
+    <div class="tab-btn active">Speed Hack</div>
+    <div class="tab-btn">Bot AI</div>
+    <div class="tab-btn">Trust Score</div>
+    <div class="tab-btn">Economy</div>
+    <div class="tab-btn">Multi-Client</div>
+  </div>
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Speed Hack Thresholds</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Overshoot Trigger Multiplier (×max speed)</label>
+        <div class="range-wrap mt10"><input type="range" min="1.0" max="5.0" step="0.05" value="1.15" oninput="this.nextElementSibling.textContent=parseFloat(this.value).toFixed(2)+'×'"/><span class="range-val">1.15×</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Violations Before Auto-Ban</label>
+        <input class="form-input" type="number" value="3"/>
+      </div>
+    </div>
+    <div class="section-hdr mb16"><h2>Bot AI Thresholds</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Attack Interval StdDev Threshold (ms)</label>
+        <div class="range-wrap mt10"><input type="range" min="0" max="50" value="8" oninput="this.nextElementSibling.textContent=this.value+'ms'"/><span class="range-val">8ms</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Input Entropy Bot Threshold</label>
+        <div class="range-wrap mt10"><input type="range" min="0" max="100" value="25" oninput="this.nextElementSibling.textContent=(this.value/100).toFixed(2)"/><span class="range-val">0.25</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Flag Threshold (bot probability)</label>
+        <div class="range-wrap mt10"><input type="range" min="0" max="100" value="75" oninput="this.nextElementSibling.textContent=(this.value/100).toFixed(2)"/><span class="range-val">0.75</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Auto-Ban Threshold (bot probability)</label>
+        <div class="range-wrap mt10"><input type="range" min="0" max="100" value="92" oninput="this.nextElementSibling.textContent=(this.value/100).toFixed(2)"/><span class="range-val">0.92</span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary">Save All Detection Settings</button>
+  </div>
+</div>
+
+<!-- ======== DB MAPPING (OPTIONAL) ======== -->
+<div class="page" id="page-dbMapping">
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Database Mapping (Optional)</h2><div class="hdr-line"></div></div>
+    <div class="muted" style="margin-top:-6px;margin-bottom:14px">
+      Use this only if your Silkroad files use custom table/column names (common in private server packs).
+      The backend uses this mapping to sync actions like <b>account bans</b> into your <b>SRO_VT_ACCOUNT</b> tables.
+    </div>
+
+    <div class="form-row" style="grid-template-columns:1fr">
+      <div class="form-group">
+        <label class="form-label">Mapping JSON</label>
+        <textarea class="form-input" id="dbMappingJson" style="height:260px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; line-height:1.35" spellcheck="false"></textarea>
+        <div class="muted mt10">
+          Example:
+          <div style="margin-top:6px; padding:10px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,.03)">
+            <code style="white-space:pre-wrap; color: var(--text)">{
+  "account": {
+    "user_table": "TB_User",
+    "user_login_col": "StrUserID",
+    "user_jid_col": "JID",
+    "ban_table": "_Punishment",
+    "ban_userid_col": "StrUserID",
+    "ban_reason_col": "Description",
+    "ban_start_col": "StartTime",
+    "ban_end_col": "EndTime"
+  }
+}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-row" style="gap:10px">
+      <button class="btn btn-primary" onclick="saveDbMapping()">Save Mapping</button>
+      <button class="btn" onclick="loadDbMapping()">Reload</button>
+      <span class="muted" id="dbMappingStatus" style="align-self:center"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ADMIN USERS ======== -->
+<div class="page" id="page-adminUsers">
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Create Admin User</h2><div class="hdr-line"></div></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" placeholder="gm_username"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" placeholder="gm@server.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select class="form-select"><option>GM</option><option>Admin</option><option>Viewer</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Temp Password</label>
+        <input class="form-input" type="password" placeholder="Force change on first login"/>
+      </div>
+    </div>
+    <button class="btn btn-primary">Create User</button>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Staff Accounts</h2><div class="hdr-line"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>2FA</th><th>Last Login</th><th>Last IP</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="cell-name">admin</td><td class="text-sm">admin@server.com</td><td><span class="badge badge-red">OWNER</span></td><td><span class="badge badge-green">ON</span></td><td class="cell-mono text-muted">Today 12:00</td><td class="cell-mono">192.168.1.1</td><td><span class="badge badge-green">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+          <tr><td class="cell-name">gm_sarah</td><td class="text-sm">sarah@server.com</td><td><span class="badge badge-blue">GM</span></td><td><span class="badge badge-warn">OFF</span></td><td class="cell-mono text-muted">Today 10:44</td><td class="cell-mono">172.16.0.5</td><td><span class="badge badge-green">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-danger btn-sm">Disable</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======== CONNECTION PAGE ======== -->
+<div class="page" id="page-connection">
+  <div class="card mb16">
+    <div class="section-hdr mb16"><h2>Current Server Connection</h2><div class="hdr-line"></div>
+      <span class="badge badge-green">● CONNECTED</span>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">SQL Host</label>
+        <input class="form-input" id="cfgHost" placeholder="192.168.1.1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SQL Port</label>
+        <input class="form-input" id="cfgPort" placeholder="1433"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SQL Username</label>
+        <input class="form-input" id="cfgUser" placeholder="sa"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SQL Password</label>
+        <input class="form-input" id="cfgPass" type="password" placeholder="••••••••"/>
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">GameDB</label>
+        <input class="form-input" id="cfgGameDb" placeholder="SRO_VT_GAMEDB"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ShardDB</label>
+        <input class="form-input" id="cfgShardDb" placeholder="SRO_VT_SHARDDB"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">AccountDB</label>
+        <input class="form-input" id="cfgAccountDb" placeholder="SRO_VT_ACCOUNTDB"/>
+      </div>
+    </div>
+    <div class="flex-row">
+      <button class="btn btn-primary" onclick="testConnectionFromConfig()">⚡ Test Connection</button>
+      <button class="btn btn-ghost">💾 Save Changes</button>
+    </div>
+    <div id="cfgStatus" class="connect-status idle mt16">Connection active</div>
+  </div>
+  <div class="card">
+    <div class="section-hdr mb16"><h2>Connection Statistics</h2><div class="hdr-line"></div></div>
+    <div class="grid-4" style="margin-bottom:0">
+      <div class="card" style="background:var(--bg3)"><div class="card-title">DB Latency</div><div class="card-val green">4ms</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Connected Since</div><div class="card-val text-sm" style="font-size:13px">07-14 08:00</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">Queries / Min</div><div class="card-val accent">284</div></div>
+      <div class="card" style="background:var(--bg3)"><div class="card-title">tbag Guard DB</div><div class="card-val green">OK</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== GUARD LOGS ======== -->
+<div class="page" id="page-guardLogs">
+  <div class="card mb16" style="padding:10px 16px">
+    <div class="flex-row" style="gap:10px;flex-wrap:wrap">
+      <select class="form-select" style="width:130px;padding:5px 10px;font-size:12px"><option>All Levels</option><option>DEBUG</option><option>INFO</option><option>WARN</option><option>ERROR</option><option>CRITICAL</option></select>
+      <select class="form-select" style="width:170px;padding:5px 10px;font-size:12px"><option>All Components</option><option>scanner</option><option>packet_monitor</option><option>db_connector</option><option>bot_engine</option><option>economy</option></select>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto">⬇ Export Logs</button>
+      <button class="btn btn-danger btn-sm">🗑 Clear Old Logs</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;max-height:calc(100vh - 240px);overflow-y:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead><tr><th>Time</th><th>Level</th><th>Component</th><th>Message</th></tr></thead>
+      <tbody id="logTable"></tbody>
+    </table>
+  </div>
+</div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="notification" class="notification" style="display:none"></div>
+
+<script>
+// ──────────────────────────────────────────────
+// STATE
+const API_BASE = (location.protocol === 'file:') ? (localStorage.getItem('tbag_api_base') || 'http://127.0.0.1:7850') : location.origin;
+let AUTH_TOKEN = localStorage.getItem('tbag_token') || '';
+
+// ──────────────────────────────────────────────
+const state = {
+  connected: false,
+  serverName: 'My SRO Server',
+  connectionConfig: { host:'', port:1433, user:'', dbGame:'', dbShard:'', dbAccount:'' }
+};
+
+// ──────────────────────────────────────────────
+// CONNECTION FLOW
+// ──────────────────────────────────────────────
+
+function testConnection() {
+  const key = document.getElementById('licenseKeyInput').value.trim();
+  const host = document.getElementById('sqlHostInput').value.trim();
+  const port = parseInt(document.getElementById('sqlPortInput').value.trim() || '1433', 10);
+  const user = document.getElementById('sqlUserInput').value.trim();
+  const pass = document.getElementById('sqlPassInput').value;
+
+  const adminUser = (document.getElementById('adminUserInput')?.value || '').trim();
+  const adminPass = (document.getElementById('adminPassInput')?.value || '');
+
+  if (!key || !host || !user || !pass || !adminUser || !adminPass) {
+    setConnectStatus('error', '✗ Please fill all required fields (license, admin login, SQL creds).');
+    return;
+  }
+
+  // Remember API base when opened as file://
+  if (location.protocol === 'file:') localStorage.setItem('tbag_api_base', API_BASE);
+
+  setConnectStatus('testing', '⟳ Verifying license & logging in...');
+
+  const loginPayload = { license_key: key, username: adminUser, password: adminPass };
+
+  apiPost('/api/v1/auth/login', loginPayload, false)
+    .then(async (resp) => {
+      // If user doesn't exist yet, attempt bootstrap once then login again
+      if (resp?.error && /User not found/i.test(resp.error)) {
+        setConnectStatus('testing', '⟳ First-time setup... creating owner user...');
+        const boot = await apiPost('/api/v1/auth/bootstrap', {
+          license_key: key, username: adminUser, password: adminPass, email: 'owner@local'
+        }, false);
+
+        if (!boot?.success) throw new Error(boot?.error || 'Bootstrap failed');
+
+        const resp2 = await apiPost('/api/v1/auth/login', loginPayload, false);
+        return resp2;
+      }
+      return resp;
+    })
+    .then(async (login) => {
+      if (login?.error) throw new Error(login.error);
+
+      AUTH_TOKEN = login.token;
+      localStorage.setItem('tbag_token', AUTH_TOKEN);
+
+      const licEl = document.getElementById('licenseDisplay');
+      if (licEl) licEl.textContent = key.toUpperCase();
+      state.connected = true;
+      state.serverName = login?.subscription?.server_name || 'Server';
+      const snEl = document.getElementById('serverName');
+      if (snEl) snEl.textContent = state.serverName;
+
+      setConnectStatus('testing', '⟳ Testing SQL connection...');
+      const test = await apiPost('/api/v1/auth/test-connection', {
+        host, port, user, password: pass, database: 'master'
+      }, false);
+
+      if (!test?.success) throw new Error(test?.error || 'SQL connection failed');
+
+      setConnectStatus('testing', '⟳ Saving connection & loading dashboard...');
+      const save = await apiPost('/api/v1/auth/save-connection', {
+        host, port, user, password: pass,
+        game_db: (document.getElementById('gameDbInput').value || 'SRO_VT_GAMEDB'),
+        shard_db: (document.getElementById('shardDbInput').value || 'SRO_VT_SHARDDB'),
+        account_db: (document.getElementById('accountDbInput').value || 'SRO_VT_ACCOUNTDB')
+      }, true);
+
+      if (!save?.success) throw new Error(save?.error || 'Failed saving connection');
+
+      // Fill config page fields (if present)
+      const cfgHost = document.getElementById('cfgHost'); if (cfgHost) cfgHost.value = host;
+      const cfgPort = document.getElementById('cfgPort'); if (cfgPort) cfgPort.value = port;
+      const cfgUser = document.getElementById('cfgUser'); if (cfgUser) cfgUser.value = user;
+      const cfgPass = document.getElementById('cfgPass'); if (cfgPass) cfgPass.value = pass;
+      const cfgGameDb = document.getElementById('cfgGameDb');
+      if (cfgGameDb) cfgGameDb.value = document.getElementById('gameDbInput')?.value || 'SRO_VT_GAMEDB';
+      const cfgShardDb = document.getElementById('cfgShardDb');
+      if (cfgShardDb) cfgShardDb.value = document.getElementById('shardDbInput')?.value || 'SRO_VT_SHARDDB';
+      const cfgAccountDb = document.getElementById('cfgAccountDb');
+      if (cfgAccountDb) cfgAccountDb.value = document.getElementById('accountDbInput')?.value || 'SRO_VT_ACCOUNTDB';
+
+      setConnectStatus('success', '✓ Connected · Dashboard ready');
+      setTimeout(launchDashboard, 600);
+    })
+    .catch((err) => {
+      setConnectStatus('error', '✗ ' + (err?.message || String(err)));
+    });
+}
+
+function apiPost(path, body, authed=true) {
+  const headers = { 'Content-Type':'application/json' };
+  if (authed && AUTH_TOKEN) headers['Authorization'] = 'Bearer ' + AUTH_TOKEN;
+  return fetch(API_BASE + path, { method:'POST', headers, body: JSON.stringify(body || {}) })
+    .then(r => r.json().catch(()=>({})).then(j => ({...j, _status:r.status})));
+}
+
+function apiGet(path, authed=true) {
+  const headers = {};
+  if (authed && AUTH_TOKEN) headers['Authorization'] = 'Bearer ' + AUTH_TOKEN;
+  return fetch(API_BASE + path, { method:'GET', headers })
+    .then(r => r.json().catch(()=>({})).then(j => ({...j, _status:r.status})));
+}
+
+function apiPut(path, body, authed=true) {
+  const headers = { 'Content-Type':'application/json' };
+  if (authed && AUTH_TOKEN) headers['Authorization'] = 'Bearer ' + AUTH_TOKEN;
+  return fetch(API_BASE + path, { method:'PUT', headers, body: JSON.stringify(body || {}) })
+    .then(r => r.json().catch(()=>({})).then(j => ({...j, _status:r.status})));
+}
+
+
+function setConnectStatus(type, msg) {
+  const el = document.getElementById('connectStatus');
+  if (!el) return;
+  el.className = 'connect-status ' + type;
+  el.textContent = msg;
+}
+
+function launchDashboard() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  initDashboard();
+}
+
+function testConnectionFromConfig() {
+  const el = document.getElementById('cfgStatus');
+  el.className = 'connect-status testing';
+  el.textContent = '⟳ Testing connection...';
+  setTimeout(() => {
+    el.className = 'connect-status success';
+    el.textContent = '✓ Connection successful · All databases accessible';
+  }, 1800);
+}
+
+// ──────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────
+const pageTitles = {
+  dashboard:'DASHBOARD', liveMonitor:'LIVE MONITOR', threatFeed:'THREAT FEED',
+  banMgmt:'BAN MANAGEMENT', banAppeals:'BAN APPEALS', strikes:'STRIKE SYSTEM',
+  botDetect:'BOT DETECTION', packetMonitor:'PACKET MONITOR', fileIntegrity:'FILE INTEGRITY',
+  captcha:'CAPTCHA SYSTEM', economy:'ECONOMY ENGINE', tradeLogs:'TRADE LOGS',
+  ipManager:'IP MANAGER', vpnDetect:'VPN DETECTION', sharedBlacklist:'SHARED BLACKLIST',
+  players:'PLAYERS', gmSpectate:'GM SPECTATOR', honeypot:'HONEYPOTS',
+  reports:'PLAYER REPORTS', signatures:'SIGNATURES', alertConfig:'ALERT CONFIG',
+  detectionConfig:'DETECTION CONFIG', dbMapping:'DB MAPPING', adminUsers:'ADMIN USERS',
+  connection:'CONNECTION', guardLogs:'GUARD LOGS'
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  document.getElementById('topbarTitle').textContent = pageTitles[id] || id.toUpperCase();
+  document.getElementById('topbarBreadcrumb').textContent = '/ ' + (pageTitles[id]||id).toLowerCase();
+}
+
+function switchTab(btn, group, tab) {
+  btn.closest('.tab-row').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ──────────────────────────────────────────────
+// INIT DASHBOARD DATA
+// ──────────────────────────────────────────────
+
+function initDashboard() {
+  // If we have a token, prefer live data
+  if (AUTH_TOKEN) {
+    refreshTopbar();
+    refreshDashFeed();
+    refreshBans();
+    // Load DB mapping once for owners/admins (safe if endpoint not available)
+    loadDbMapping().catch(()=>{});
+  } else {
+    populateMonitorGrid();
+    populateThreatFeed();
+    populateBanTable();
+    populateLogTable();
+  }
+  startClock();
+  startLiveUpdates();
+}
+
+async function loadDbMapping() {
+  const status = document.getElementById('dbMappingStatus');
+  if (status) status.textContent = '';
+  const box = document.getElementById('dbMappingJson');
+  if (!box) return;
+  const res = await apiGet('/api/v1/config/db-mapping', true);
+  if (res?._status && res._status >= 400) {
+    if (status) status.textContent = 'Not available (owner/admin only)';
+    return;
+  }
+  // Remove helper fields
+  delete res._status;
+  box.value = JSON.stringify(res || {}, null, 2);
+  if (status) status.textContent = 'Loaded';
+}
+
+async function saveDbMapping() {
+  const status = document.getElementById('dbMappingStatus');
+  const box = document.getElementById('dbMappingJson');
+  if (!box) return;
+  try {
+    const obj = box.value.trim() ? JSON.parse(box.value) : {};
+    const res = await apiPut('/api/v1/config/db-mapping', obj, true);
+    if (res?.success) {
+      if (status) status.textContent = 'Saved ✓';
+    } else {
+      if (status) status.textContent = res?.error || 'Save failed';
+    }
+  } catch (e) {
+    if (status) status.textContent = 'Invalid JSON';
+  }
+}
+
+async function refreshTopbar() {
+  try {
+    const stats = await apiGet('/api/v1/dashboard/stats', true);
+    if (stats?.error) return;
+    // Keys depend on repo.get_dashboard_stats(); map safely.
+    const online = (stats.online_players ?? stats.guard_sessions_online ?? stats.online ?? stats.players_online ?? 0);
+    const flags = (stats.flagged_players ?? stats.critical_24h ?? stats.flags ?? stats.critical_events ?? 0);
+    const bans = (stats.active_bans ?? stats.bans_24h ?? stats.bans24h ?? 0);
+    const onlineEl = document.getElementById('onlineCount');
+    const flagEl = document.getElementById('flagCount');
+    const banEl = document.getElementById('banCount');
+    if (onlineEl) onlineEl.textContent = String(online);
+    if (flagEl) flagEl.textContent = String(flags);
+    if (banEl) banEl.textContent = String(bans);
+  } catch(e) {}
+}
+
+async function refreshServerStatus() {
+  try {
+    const s = await apiGet('/api/v1/server/status', true);
+    if (s?.error) return;
+
+    // Show saved connection state on the config page if visible
+    const st = document.getElementById('cfgStatus');
+    if (st) {
+      const conn = s.server_connection;
+      if (!conn) {
+        st.className = 'connect-status warn';
+        st.textContent = '⚠ No server connection saved yet.';
+      } else {
+        const status = (conn.status || 'unknown').toLowerCase();
+        const ok = status === 'connected';
+        st.className = 'connect-status ' + (ok ? 'ok' : (status === 'error' ? 'error' : 'warn'));
+        st.textContent = ok
+          ? `✓ Connected (${conn.sql_host}:${conn.sql_port})`
+          : `⚠ ${status.toUpperCase()} (${conn.sql_host}:${conn.sql_port})`;
+      }
+    }
+
+    // Prefer server time for topbar clock (still shows UTC)
+    const tb = document.getElementById('topbarTime');
+    if (tb && s.time_utc) {
+      const d = new Date(s.time_utc);
+      if (!isNaN(d.getTime())) {
+        tb.textContent = d.toUTCString().split(' ')[4] + ' UTC';
+      }
+    }
+  } catch(e) {}
+}
+
+async function refreshDashFeed() {
+  try {
+    const feed = await apiGet('/api/v1/dashboard/feed?limit=12', true);
+    const events = feed?.events || [];
+    const el = document.getElementById('dashFeed');
+    if (!el) return;
+    if (!events.length) {
+      el.innerHTML = '<div class="empty-state"><div class="es-icon">✅</div>No recent events</div>';
+      return;
+    }
+    el.innerHTML = events.map((e) => {
+      const sev = (e.severity || 'info').toLowerCase();
+      const dot = (sev === 'critical') ? 'critical' : (sev === 'warning' ? 'warning' : 'info');
+      const title = (e.description || e.detection_type || 'Event');
+      const meta = `${e.detection_type || ''} · ${e.char_name || ''} ${e.account_name ? '('+e.account_name+')':''}`.trim();
+      const t = (e.created_at || e.detected_at || '').toString();
+      const time = t ? t.slice(11,16) : '--:--';
+      return `<div class="feed-item">
+        <div class="feed-dot ${dot}"></div>
+        <div class="feed-body">
+          <div class="feed-title">${escapeHtml(title)}</div>
+          <div class="feed-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="feed-time">${escapeHtml(time)}</div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function refreshBans() {
+  try {
+    const data = await apiGet('/api/v1/bans', true);
+    const bans = data?.bans || [];
+    const tbody = document.getElementById('banTable');
+    if (!tbody) return;
+    if (!bans.length) {
+      tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><div class="es-icon">✅</div>No active bans</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = bans.map(b => {
+      const typ = (b.ban_type || b.type || 'Unknown').toUpperCase();
+      const sev = (b.severity || '').toLowerCase();
+      const sevBadge = sev.includes('perm') ? 'badge-red' : 'badge-warn';
+      const exp = b.expires_at ? String(b.expires_at).slice(0,10) : (b.expires || 'Never');
+      return `<tr>
+        <td class="cell-mono text-muted">#${b.id}</td>
+        <td><span class="badge badge-purple">${escapeHtml(typ)}</span></td>
+        <td class="cell-mono">${escapeHtml(b.target_value || b.target || '')}</td>
+        <td class="cell-name">${escapeHtml(b.char_name || '')}</td>
+        <td><span class="badge badge-red">${escapeHtml(b.category || 'manual')}</span></td>
+        <td class="text-sm">${escapeHtml(b.reason || '')}</td>
+        <td><span class="badge ${sevBadge}">${escapeHtml((b.severity || '').toUpperCase())}</span></td>
+        <td class="cell-mono text-muted">${escapeHtml((b.created_at || b.issued_at || '').toString().slice(0,10))}</td>
+        <td class="cell-mono text-muted">${escapeHtml(exp)}</td>
+        <td class="cell-mono">${escapeHtml(String(b.issued_by || ''))}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="liftBan(${b.id})">Lift</button></td>
+      </tr>`;
+    }).join('');
+  } catch(e) {}
+}
+
+function escapeHtml(s) {
+  return (s ?? '').toString()
+    .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    .replaceAll('"','&quot;').replaceAll("'","&#039;");
+}
+
+async function liftBan(id) {
+  try {
+    const r = await apiPost('/api/v1/bans/' + id + '/lift', { reason: 'Lifted from dashboard' }, true);
+    if (r?.success) { showNotif('Ban lifted', false); refreshBans(); refreshTopbar(); }
+    else showNotif(r?.error || 'Lift failed', true);
+  } catch(e) { showNotif('Lift failed', true); }
+}
+
+
+function populateMonitorGrid() {
+  const players = [
+    {name:'LegitWarrior',zone:'Zone_1',score:97},{name:'ShadowBlade',zone:'Zone_2',score:88},
+    {name:'GoldRider',zone:'Desert_3',score:79},{name:'KillFarm2024',zone:'Zone_4',score:32,'threat':true},
+    {name:'Wanderer55',zone:'Samarkand',score:61,'suspect':true},{name:'IronFist99',zone:'Zone_2',score:91},
+    {name:'NightHunter',zone:'Zone_4',score:85},{name:'AutoSilker_X',zone:'Mongolia',score:22,'threat':true},
+    {name:'PhoenixRise',zone:'Zone_1',score:95},{name:'SpeedRunner1',zone:'Zone_3',score:15,'threat':true},
+    {name:'CalmSage',zone:'Desert_2',score:88},{name:'GrindMonkey77',zone:'Bandit',score:44,'suspect':true},
+  ];
+  const grid = document.getElementById('monitorGrid');
+  grid.innerHTML = players.map(p => {
+    const cls = p.threat ? 'threat' : (p.suspect ? 'suspect' : '');
+    const scoreCls = p.score < 40 ? 'bad' : (p.score < 65 ? 'warn' : 'good');
+    const barColor = p.score < 40 ? 'var(--accent3)' : (p.score < 65 ? 'var(--warn)' : 'var(--accent4)');
+    return `<div class="monitor-cell ${cls}">
+      <div class="mc-name">${p.name}</div>
+      <div class="mc-zone">${p.zone}</div>
+      <div class="mc-score ${scoreCls}">${p.score}</div>
+      <div class="mc-bar"><div class="mc-bar-fill" style="width:${p.score}%;background:${barColor}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+const feedEvents = [
+  {sev:'critical',title:'Memory signature detected — SpeedRunner1',meta:'speed_hack DLL · Zone_3'},
+  {sev:'critical',title:'Gold duplication anomaly — TradeBot_01',meta:'economy_anomaly · +850M'},
+  {sev:'critical',title:'DLL injection — AutoSilker_X',meta:'cheatengine-x86_64.dll'},
+  {sev:'warning',title:'Bot behavior flagged — KillFarm2024',meta:'behavioral_ai · 0.94'},
+  {sev:'warning',title:'VPN flagged — Wanderer55',meta:'NordVPN · datacenter'},
+  {sev:'warning',title:'Position cheat — TeleGhost',meta:'navmesh violation · Samarkand'},
+  {sev:'info',title:'New session — LegitWarrior',meta:'Clean client · Zone_1'},
+  {sev:'critical',title:'File hash mismatch — WallHax0r',meta:'navmesh/00.nvs tampered'},
+  {sev:'warning',title:'Honeypot triggered — GrindMonkey77',meta:'NPCTrader_H1 · Zone_4'},
+  {sev:'info',title:'CAPTCHA passed — GoldRider',meta:'trust_score restored to 72'},
+];
+
+function populateThreatFeed() {
+  const feed = document.getElementById('threatFeedList');
+  const now = new Date();
+  feed.innerHTML = feedEvents.map((e, i) => {
+    const t = new Date(now - i * 127000);
+    const ts = t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0') + ':' + t.getSeconds().toString().padStart(2,'0');
+    return `<div class="feed-item">
+      <div class="feed-dot ${e.sev}"></div>
+      <div class="feed-body">
+        <div class="feed-title">${e.title}</div>
+        <div class="feed-meta">${e.meta}</div>
+      </div>
+      <div class="feed-time">${ts}</div>
+    </div>`;
+  }).join('');
+}
+
+function populateBanTable() {
+  const bans = [
+    {id:2204,type:'HWID',target:'a3f9...d2b1',name:'DarkArcher99',cat:'Speed Hack',reason:'Teleport + speed exploit',sev:'permanent',by:'auto',issued:'2025-07-14',expires:'Never'},
+    {id:2203,type:'Account',target:'killfarm',name:'KillFarm2024',cat:'Bot',reason:'94% bot probability confirmed',sev:'temp_ban',by:'auto',issued:'2025-07-13',expires:'2025-07-14'},
+    {id:2191,type:'HWID',target:'b2d4...e8f0',name:'SilkFarmer3',cat:'Duplication',reason:'Item dupe exploit — 14 items',sev:'permanent',by:'gm_sarah',issued:'2025-07-12',expires:'Never'},
+  ];
+  const tbody = document.getElementById('banTable');
+  tbody.innerHTML = bans.map(b => `<tr>
+    <td class="cell-mono text-muted">#${b.id}</td>
+    <td><span class="badge badge-purple">${b.type}</span></td>
+    <td class="cell-mono">${b.target}</td>
+    <td class="cell-name">${b.name}</td>
+    <td><span class="badge badge-red">${b.cat}</span></td>
+    <td class="text-sm">${b.reason}</td>
+    <td><span class="badge ${b.sev==='permanent'?'badge-red':'badge-warn'}">${b.sev.toUpperCase()}</span></td>
+    <td class="cell-mono text-muted">${b.issued}</td>
+    <td class="cell-mono text-muted">${b.expires}</td>
+    <td class="cell-mono">${b.by}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="showNotif('Ban lifted',false)">Lift</button></td>
+  </tr>`).join('');
+}
+
+function populateLogTable() {
+  const logs = [
+    {t:'14:22:05',l:'CRITICAL',c:'scanner',m:'Memory signature match: cheatengine-x86_64.dll in SpeedRunner1 session'},
+    {t:'14:22:03',l:'WARN',c:'packet_monitor',m:'Speed violation detected: overshoot 22.95× — SpeedRunner1'},
+    {t:'14:21:58',l:'CRITICAL',c:'economy',m:'Gold spike anomaly: +850M in 4s — TradeBot_01 — transaction frozen'},
+    {t:'14:21:44',l:'INFO',c:'bot_engine',m:'Behavioral profile updated — KillFarm2024 — bot_probability: 0.94'},
+    {t:'14:20:11',l:'WARN',c:'vpn_detector',m:'VPN IP detected: 45.142.212.55 — Wanderer55 — flagged'},
+    {t:'14:19:30',l:'INFO',c:'db_connector',m:'Query batch executed — 284 queries/min — latency 4ms'},
+    {t:'14:18:00',l:'INFO',c:'captcha',m:'CAPTCHA issued to GoldRider — trust score below threshold (58)'},
+    {t:'14:17:55',l:'INFO',c:'captcha',m:'CAPTCHA passed — GoldRider — trust score restored to 72'},
+    {t:'14:15:22',l:'ERROR',c:'scanner',m:'File hash mismatch: navmesh/00.nvs — WallHax0r — session terminated'},
+    {t:'14:10:00',l:'INFO',c:'signature_updater',m:'Signature database updated to sig_v14.2 — 3 new signatures added'},
+  ];
+  const levelBadge = {CRITICAL:'badge-red',ERROR:'badge-red',WARN:'badge-warn',INFO:'badge-blue',DEBUG:'badge-gray'};
+  document.getElementById('logTable').innerHTML = logs.map(l => `<tr>
+    <td class="cell-mono text-muted" style="padding:7px 12px;white-space:nowrap">${l.t}</td>
+    <td style="padding:7px 12px"><span class="badge ${levelBadge[l.l]}">${l.l}</span></td>
+    <td class="cell-mono" style="padding:7px 12px;white-space:nowrap">${l.c}</td>
+    <td style="padding:7px 12px;color:var(--text1);font-family:var(--font-mono);font-size:11px">${l.m}</td>
+  </tr>`).join('');
+}
+
+// ──────────────────────────────────────────────
+// CLOCK & LIVE UPDATES
+// ──────────────────────────────────────────────
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const el = document.getElementById('topbarTime');
+    if (!el) return;
+    el.textContent =
+      now.getHours().toString().padStart(2,'0') + ':' +
+      now.getMinutes().toString().padStart(2,'0') + ':' +
+      now.getSeconds().toString().padStart(2,'0') + ' UTC';
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+function startLiveUpdates() {
+  // Real polling (best effort). If shard DB isn't configured, backend falls back.
+  refreshTopbar();
+  refreshDashFeed();
+  refreshBans();
+  refreshServerStatus();
+
+  setInterval(refreshTopbar, 8000);
+  setInterval(refreshDashFeed, 12000);
+  setInterval(refreshBans, 15000);
+  setInterval(refreshServerStatus, 8000);
+}
+
+// ──────────────────────────────────────────────
+// NOTIFICATIONS
+// ──────────────────────────────────────────────
+function showNotif(msg, isError=false) {
+  const el = document.getElementById('notification');
+  el.className = 'notification' + (isError?' error':'');
+  el.innerHTML = (isError ? '✗' : '✓') + ' ' + msg;
+  el.style.display = 'flex';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+[2026-02-26 04:28:13,458] INFO [tbag_guard] ============================================================
+[2026-02-26 04:28:13,459] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 04:28:13,459] INFO [tbag_guard] ============================================================
+[2026-02-26 04:28:13,462] INFO [tbag_guard] Scheduler started
+[2026-02-26 04:28:13,463] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 04:28:13,565] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 04:28:13,569] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 04:28:13,998] ERROR [tbag_guard] Signature update failed: HTTPSConnectionPool(host='cdn.tbagguard.com', port=443): Max retries exceeded with url: /signatures/latest.json (Caused by NameResolutionError("HTTPSConnection(host='cdn.tbagguard.com', port=443): Failed to resolve 'cdn.tbagguard.com' ([Errno 11001] getaddrinfo failed)"))
+[2026-02-26 04:28:42,101] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 04:28:42] "[33mGET / HTTP/1.1[0m" 404 -
+[2026-02-26 04:28:42,166] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 04:28:42] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-02-26 04:42:35,915] INFO [tbag_guard] ============================================================
+[2026-02-26 04:42:35,916] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 04:42:35,916] INFO [tbag_guard] ============================================================
+[2026-02-26 04:42:35,918] INFO [tbag_guard] Scheduler started
+[2026-02-26 04:42:35,919] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 04:42:35,961] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 04:42:35,961] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 04:42:36,095] ERROR [tbag_guard] Signature update failed: Invalid URL '': No scheme supplied. Perhaps you meant https://?
+[2026-02-26 04:45:05,603] INFO [tbag_guard] ============================================================
+[2026-02-26 04:45:05,604] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 04:45:05,605] INFO [tbag_guard] ============================================================
+[2026-02-26 04:45:05,607] INFO [tbag_guard] Scheduler started
+[2026-02-26 04:45:05,608] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 04:45:05,665] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 04:45:05,666] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 04:45:05,827] ERROR [tbag_guard] Signature update failed: Invalid URL 'None': No scheme supplied. Perhaps you meant https://None?
+[2026-02-26 04:50:23,564] INFO [tbag_guard] ============================================================
+[2026-02-26 04:50:23,565] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 04:50:23,566] INFO [tbag_guard] ============================================================
+[2026-02-26 04:50:23,568] INFO [tbag_guard] Scheduler started
+[2026-02-26 04:50:23,569] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 04:50:23,621] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 04:50:23,622] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 04:50:23,772] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-26 04:52:16,553] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 04:52:16] "[33mGET / HTTP/1.1[0m" 404 -
+[2026-02-26 05:50:24,997] INFO [tbag_guard] Guard DB connection established [51.195.47.18:8080]
+[2026-02-26 06:27:08,186] INFO [tbag_guard] ============================================================
+[2026-02-26 06:27:08,186] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 06:27:08,187] INFO [tbag_guard] ============================================================
+[2026-02-26 06:27:08,189] INFO [tbag_guard] Scheduler started
+[2026-02-26 06:27:08,190] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 06:27:08,240] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 06:27:08,241] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 06:27:08,344] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-26 06:27:24,393] INFO [tbag_guard] ============================================================
+[2026-02-26 06:27:24,394] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 06:27:24,394] INFO [tbag_guard] ============================================================
+[2026-02-26 06:27:24,396] INFO [tbag_guard] Scheduler started
+[2026-02-26 06:27:24,397] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 06:27:24,442] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 06:27:24,444] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 06:27:24,554] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-26 06:27:49,315] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 06:27:49] "[33mGET / HTTP/1.1[0m" 404 -
+[2026-02-26 06:27:52,200] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 06:27:52] "[33mGET / HTTP/1.1[0m" 404 -
+[2026-02-26 06:35:12,287] INFO [tbag_guard] ============================================================
+[2026-02-26 06:35:12,288] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-26 06:35:12,289] INFO [tbag_guard] ============================================================
+[2026-02-26 06:35:12,291] INFO [tbag_guard] Scheduler started
+[2026-02-26 06:35:12,292] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-26 06:35:12,338] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://51.195.47.18:7850
+[2026-02-26 06:35:12,338] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-26 06:35:12,463] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-26 06:35:19,531] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 06:35:19] "GET / HTTP/1.1" 200 -
+[2026-02-26 06:35:43,876] INFO [werkzeug] 51.195.47.18 - - [26/Feb/2026 06:35:43] "[33mGET /Dashboard HTTP/1.1[0m" 404 -
+[2026-02-26 07:35:13,557] INFO [tbag_guard] Guard DB connection established [51.195.47.18:8080]
+[2026-02-26 12:35:14,357] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-26 18:35:15,103] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-27 00:35:15,816] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-27 06:35:16,617] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-27 12:35:17,451] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-28 14:39:09,332] WARNING [tbag_guard] Command tables init skipped/failed: ('08001', '[08001] [Microsoft][ODBC Driver 17 for SQL Server]TCP Provider: No connection could be made because the target machine actively refused it.\r\n (10061) (SQLDriverConnect); [08001] [Microsoft][ODBC Driver 17 for SQL Server]Login timeout expired (0); [08001] [Microsoft][ODBC Driver 17 for SQL Server]Invalid connection string attribute (0); [08001] [Microsoft][ODBC Driver 17 for SQL Server]A network-related or instance-specific error has occurred while establishing a connection to SQL Server. Server is not found or not accessible. Check if instance name is correct and if SQL Server is configured to allow remote connections. For more information see SQL Server Books Online. (10061)')
+[2026-02-28 14:39:09,333] INFO [tbag_guard] ============================================================
+[2026-02-28 14:39:09,333] INFO [tbag_guard]   tbag Guard Backend Service v3.1.0
+[2026-02-28 14:39:09,333] INFO [tbag_guard] ============================================================
+[2026-02-28 14:39:09,333] INFO [tbag_guard] Scheduler started
+[2026-02-28 14:39:09,334] INFO [tbag_guard] Admin API starting on 0.0.0.0:7850
+[2026-02-28 14:39:09,349] INFO [werkzeug] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7850
+ * Running on http://10.1.19.2:7850
+[2026-02-28 14:39:09,349] INFO [werkzeug] [33mPress CTRL+C to quit[0m
+[2026-02-28 14:39:09,768] WARNING [tbag_guard] Signature update skipped: SIGNATURE_CDN_URL is not set/invalid.
+[2026-02-28 14:39:41,685] INFO [werkzeug] 127.0.0.1 - - [28/Feb/2026 14:39:41] "GET / HTTP/1.1" 200 -
+[2026-02-28 14:39:43,996] INFO [werkzeug] 127.0.0.1 - - [28/Feb/2026 14:39:43] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
